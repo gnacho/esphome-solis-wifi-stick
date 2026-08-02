@@ -1,0 +1,456 @@
+# solis-modbus-esinv.yaml — Registros Modbus ESINV (33xxx) para inversores híbridos Solis
+# Incluir como package desde solis-stick-s3.yaml
+# Basado en https://github.com/hn/ginlong-solis (GPL-3.0, Hajo Noerenberg)
+# Registros verificados contra solis_modbus sensor_data/hybrid_sensors.py (v4.1.4)
+#
+# Convenciones de signo:
+#   - "Bateria potencia": positivo = cargando, negativo = descargando
+#   - "Red potencia": positivo = importando de red, negativo = exportando
+
+binary_sensor:
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Direccion corriente bateria
+    id: battery_current_direction
+    device_class: battery_charging # on = cargando, off = descargando
+    register_type: read
+    address: 33135
+    filters:
+      - invert: # modbus devuelve 0 = cargando, 1 = descargando
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Estado operacion normal
+    device_class: problem
+    register_type: read
+    address: 33121
+    bitmask: 0x0001
+    filters:
+      - invert:
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Estado stand-by
+    register_type: read
+    address: 33121
+    bitmask: 0x0010
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Fallo de red
+    device_class: problem
+    register_type: read
+    address: 33121
+    bitmask: 0x0200
+    filters:
+      - invert: # modbus devuelve 0 = fallo, 1 = OK
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Fallo de bateria
+    device_class: problem
+    register_type: read
+    address: 33121
+    bitmask: 0x0400
+    filters:
+      - invert: # modbus devuelve 0 = fallo, 1 = OK
+
+sensor:
+  # --- PV / generacion ---
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Energia total
+    device_class: energy
+    state_class: total_increasing
+    unit_of_measurement: kWh
+    register_type: read
+    address: 33029
+    value_type: U_DWORD
+    force_new_range: true
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Energia hoy
+    device_class: energy
+    state_class: total_increasing
+    unit_of_measurement: kWh
+    register_type: read
+    address: 33035
+    value_type: U_WORD
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Voltaje DC 1
+    device_class: voltage
+    state_class: measurement
+    unit_of_measurement: V
+    register_type: read
+    address: 33049
+    value_type: U_WORD
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Corriente DC 1
+    device_class: current
+    state_class: measurement
+    unit_of_measurement: A
+    register_type: read
+    address: 33050
+    value_type: U_WORD
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Voltaje DC 2
+    device_class: voltage
+    state_class: measurement
+    unit_of_measurement: V
+    register_type: read
+    address: 33051
+    value_type: U_WORD
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Corriente DC 2
+    device_class: current
+    state_class: measurement
+    unit_of_measurement: A
+    register_type: read
+    address: 33052
+    value_type: U_WORD
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Potencia DC total
+    device_class: power
+    state_class: measurement
+    unit_of_measurement: W
+    register_type: read
+    address: 33057
+    value_type: U_DWORD
+    on_value:
+      then:
+        - script.execute: modbus_activity
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Voltaje AC
+    device_class: voltage
+    state_class: measurement
+    unit_of_measurement: V
+    register_type: read
+    address: 33073
+    value_type: U_WORD
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Potencia activa
+    device_class: power
+    state_class: measurement
+    unit_of_measurement: W
+    register_type: read
+    address: 33079
+    value_type: S_DWORD
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Temperatura inversor
+    device_class: temperature
+    state_class: measurement
+    unit_of_measurement: °C
+    register_type: read
+    address: 33093
+    value_type: U_WORD
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Frecuencia red
+    device_class: frequency
+    state_class: measurement
+    unit_of_measurement: Hz
+    register_type: read
+    address: 33094
+    value_type: U_WORD
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  # --- Bateria ---
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Bateria voltaje
+    device_class: voltage
+    state_class: measurement
+    unit_of_measurement: V
+    register_type: read
+    address: 33133
+    value_type: U_WORD
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Bateria corriente
+    device_class: current
+    state_class: measurement
+    unit_of_measurement: A
+    register_type: read
+    address: 33134
+    value_type: S_WORD
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Bateria SoC
+    device_class: battery
+    state_class: measurement
+    unit_of_measurement: "%"
+    register_type: read
+    address: 33139
+    value_type: U_WORD
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Bateria SoH
+    state_class: measurement
+    unit_of_measurement: "%"
+    icon: mdi:battery-heart-variant
+    register_type: read
+    address: 33140
+    value_type: U_WORD
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Bateria potencia
+    device_class: power
+    state_class: measurement
+    unit_of_measurement: W
+    register_type: read
+    address: 33149
+    value_type: S_DWORD
+    accuracy_decimals: 0
+    lambda: |-
+      if (id(battery_current_direction).state) {
+        return x;   // cargando -> positivo
+      } else {
+        return -x;  // descargando -> negativo
+      }
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Bateria carga total
+    device_class: energy
+    state_class: total_increasing
+    unit_of_measurement: kWh
+    register_type: read
+    address: 33161
+    value_type: U_DWORD
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Bateria carga hoy
+    device_class: energy
+    state_class: total_increasing
+    unit_of_measurement: kWh
+    register_type: read
+    address: 33163
+    value_type: U_WORD
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Bateria descarga total
+    device_class: energy
+    state_class: total_increasing
+    unit_of_measurement: kWh
+    register_type: read
+    address: 33165
+    value_type: U_DWORD
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Bateria descarga hoy
+    device_class: energy
+    state_class: total_increasing
+    unit_of_measurement: kWh
+    register_type: read
+    address: 33167
+    value_type: U_WORD
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+    skip_updates: 10
+
+  # --- Consumo vivienda (CT del Solis) ---
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Consumo vivienda potencia
+    device_class: power
+    state_class: measurement
+    unit_of_measurement: W
+    register_type: read
+    address: 33147
+    value_type: U_WORD
+    accuracy_decimals: 0
+
+  # --- Red / medidor ---
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Red potencia
+    device_class: power
+    state_class: measurement
+    unit_of_measurement: W
+    register_type: read
+    address: 33263
+    value_type: S_DWORD
+    accuracy_decimals: 0
+    lambda: |-
+      return -x;  // raw positivo = exportando; invertimos: positivo = importando
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Red importacion total
+    device_class: energy
+    state_class: total_increasing
+    unit_of_measurement: kWh
+    register_type: read
+    address: 33169
+    value_type: U_DWORD
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Red importacion hoy
+    device_class: energy
+    state_class: total_increasing
+    unit_of_measurement: kWh
+    register_type: read
+    address: 33171
+    value_type: U_WORD
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Red exportacion total
+    device_class: energy
+    state_class: total_increasing
+    unit_of_measurement: kWh
+    register_type: read
+    address: 33173
+    value_type: U_DWORD
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Red exportacion hoy
+    device_class: energy
+    state_class: total_increasing
+    unit_of_measurement: kWh
+    register_type: read
+    address: 33175
+    value_type: U_WORD
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+    skip_updates: 10
+
+  # --- Reloj del inversor (sincroniza por NTP si deriva >42s) ---
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    id: inverter_clock
+    name: "Reloj inversor (interno)"
+    address: 33022
+    register_count: 6
+    register_type: read
+    value_type: U_WORD
+    skip_updates: 10
+    internal: true
+    entity_category: diagnostic
+    lambda: |-
+      time_t i_t;
+      struct tm i_tm = { 0 };
+      i_tm.tm_year  = ((data[item->offset+ 0] << 8) | (data[item->offset+ 1])) + 2000 - 1900;
+      i_tm.tm_mon   = ((data[item->offset+ 2] << 8) | (data[item->offset+ 3])) - 1;
+      i_tm.tm_mday  = (data[item->offset+ 4] << 8) | (data[item->offset+ 5]);
+      i_tm.tm_hour  = (data[item->offset+ 6] << 8) | (data[item->offset+ 7]);
+      i_tm.tm_min   = (data[item->offset+ 8] << 8) | (data[item->offset+ 9]);
+      i_tm.tm_sec   = (data[item->offset+10] << 8) | (data[item->offset+11]);
+      i_tm.tm_isdst = -1;
+      i_t = mktime(&i_tm);
+      ESP_LOGI("SyncInverterRTC", "Inverter RTC is %02d:%02d:%02d %04d-%02d-%02d",
+        i_tm.tm_hour, i_tm.tm_min, i_tm.tm_sec, i_tm.tm_year + 1900, i_tm.tm_mon + 1, i_tm.tm_mday);
+      auto s_espt = id(network_time).now();
+      if (s_espt.is_valid()) {
+        double deviation = difftime(i_t, s_espt.timestamp);
+        if (abs(deviation) > 42) {
+          std::vector<uint16_t> rtc_data =
+            {(uint16_t) (s_espt.year % 100), s_espt.month, s_espt.day_of_month, s_espt.hour, s_espt.minute, s_espt.second};
+          auto set_rtc_command =
+            modbus_controller::ModbusCommandItem::create_write_multiple_command(modbus_master, 43000, item->register_count, rtc_data);
+          modbus_master->queue_command(set_rtc_command);
+          ESP_LOGI("SyncInverterRTC", "Inverter RTC deviation=%.fs, updated RTC", deviation);
+        }
+      } else {
+        ESP_LOGI("SyncInverterRTC", "Inverter RTC not checked because NTP is not yet synchronised");
+      }
+      return {};
+
+text_sensor:
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Modelo inversor
+    register_type: read
+    address: 33000
+    response_size: 2
+    raw_encode: HEXBYTES
+    entity_category: diagnostic
+    icon: mdi:factory
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Version DSP
+    register_type: read
+    address: 33001
+    response_size: 2
+    force_new_range: true
+    raw_encode: HEXBYTES
+    entity_category: diagnostic
+    icon: mdi:chip
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Numero de serie
+    register_type: read
+    address: 33004
+    register_count: 4
+    raw_encode: HEXBYTES
+    entity_category: diagnostic
+    icon: mdi:numeric
+    skip_updates: 10
+    lambda: |-
+      char serialnumber[4 * 4 + 1];
+      for (int j = 0; j < 4; j++) {
+        unsigned int r = esphome::modbus::helpers::word_from_hex_str(x, j * 2);;
+        sprintf(serialnumber + (j * 4), "%02x%02x",
+          (r & 0x0F) << 4 | (r & 0xF0) >> 4, (r & 0x0F00) >> 4 | (r & 0xF000) >> 12);
+      }
+      serialnumber[4 * 4] = 0;
+      return std::string(serialnumber);
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Definicion tipo inversor
+    register_type: read
+    address: 35000
+    response_size: 2
+    raw_encode: HEXBYTES
+    entity_category: diagnostic
+    icon: mdi:chip
+    skip_updates: 10

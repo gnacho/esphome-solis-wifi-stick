@@ -1,0 +1,1 @@
+ltchiptool flash write solis-stick-s3.uf2 -d /dev/ttyUSB0 

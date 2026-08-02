@@ -1,0 +1,6 @@
+secrets.yaml
+*.bin
+*.uf2
+.esphome/
+firmware/
+__pycache__/

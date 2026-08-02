@@ -1,0 +1,141 @@
+# solis-stick-s3.yaml — ESPHome para stick Solis S3-WiFi-ST (EMW3080 / RTL8710B)
+# Inversor: Solis S5-EH1P6K-L híbrido (mapa ESINV 33xxx)
+# Basado en https://github.com/hn/ginlong-solis (GPL-3.0, Hajo Noerenberg)
+# Flasheo: modo UART boot (TX a GND al arrancar) + ltchiptool (ver memory.md)
+
+esphome:
+  name: solis-stick
+  friendly_name: Inversor Solis
+  name_add_mac_suffix: true
+  platformio_options:
+    board_build.mcu: rtl8710bn
+    board_build.f_cpu: 125000000L
+    platform_packages:
+      - framework-arduino-api @ https://github.com/hn/ArduinoCore-API#RingBufferFix
+
+rtl87xx:
+  board: generic-rtl8710bx-4mb-980k
+  framework:
+    version: latest
+
+logger:
+
+packages:
+  esinv: !include solis-modbus-esinv.yaml
+  controls: !include solis-modbus-controls.yaml
+
+time:
+  - platform: homeassistant
+    id: network_time
+
+api:
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "solis-stick"
+
+captive_portal:
+
+web_server:
+
+# Al amanecer el inversor puede reiniciar el stick varias veces por minuto;
+# evitamos que entre en safe mode y retrase las lecturas
+safe_mode:
+  disabled: true
+
+interval:
+  - interval: 1s
+    then:
+      if:
+        condition:
+          wifi.connected:
+        then:
+          if:
+            condition:
+              switch.is_off: led_green_net
+            then:
+              - switch.turn_on: led_green_net
+        else:
+          if:
+            condition:
+              switch.is_on: led_green_net
+            then:
+              - switch.turn_off: led_green_net
+
+script:
+  - mode: restart
+    id: modbus_activity
+    then:
+      - switch.turn_on: led_orange_com
+      - if:
+          condition:
+            api.connected:
+          then:
+            - switch.turn_on: wdt_reset
+
+uart:
+  id: modbus_uart
+  tx_pin: PA23
+  rx_pin: PA18
+  baud_rate: 9600
+
+modbus:
+  id: modbus_hw
+  uart_id: modbus_uart
+  flow_control_pin: PA19
+  send_wait_time: 300ms
+
+modbus_controller:
+  - id: modbus_master
+    address: 0x1
+    modbus_id: modbus_hw
+    setup_priority: -10
+    update_interval: 5s
+
+button:
+  - platform: factory_reset
+    name: Restablecer ajustes de fabrica
+    id: reset_all
+  - platform: restart
+    name: Reiniciar stick
+
+switch:
+  - platform: gpio
+    restore_mode: ALWAYS_OFF
+    pin: PA12
+    id: led_orange_com
+    on_turn_on:
+      - delay: 500ms
+      - switch.turn_off: led_orange_com
+  - platform: gpio
+    restore_mode: ALWAYS_OFF
+    pin: PA05
+    id: led_green_net
+  - platform: gpio
+    pin: PA00
+    id: wdt_reset
+    on_turn_on:
+      - delay: 100ms
+      - switch.turn_off: wdt_reset
+
+binary_sensor:
+  - platform: gpio
+    pin:
+      number: PA08
+      inverted: true
+    id: button_reset
+    on_click:
+      min_length: 5s
+      max_length: 300s
+      then:
+        - button.press: reset_all
+
+sensor:
+  - platform: wifi_signal
+    name: "Senal WiFi"

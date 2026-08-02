@@ -1,0 +1,353 @@
+# solis-modbus-controls.yaml — Controles escribibles (registros holding 43xxx) para Solis S5-EH1P6K-L
+# Incluir como package desde solis-stick-s3.yaml
+# Mapa extraido de solis_modbus (HACS v4.1.4): hybrid_sensors.py (numbers),
+# select_sensors.py (selects), switch_sensors.py (bits de 43110)
+#
+# IMPORTANTE:
+# - Estos registros solo existen con el stick enchufado al inversor (de noche
+#   el inversor se apaga y todas estas entidades quedan unavailable).
+# - use_write_multiple: el firmware Solis exige FC16 (comprobado con el sync
+#   RTC del registro 43000, que solo funciona con write_multiple).
+# - Los switches de 43110 comparten el mismo registro (bits); ESPHome hace
+#   read-modify-write. Los modos son excluyentes ENTRE SI en el inversor
+#   (autoconsumo / venta prioritaria / off-grid / peak shaving): el inversor
+#   rechaza o pisa combinaciones invalidas, igual que la app.
+# - Tras el swap del stick, VERIFICAR cada control contra la app SolisCloud
+#   (o contra la lectura modbus) antes de usarlo para escribir: comparar el
+#   valor que muestra HA con el de la app. Los marcados disabled_by_default
+#   son los que tienen multiplicador dudoso (43052, 43074).
+
+switch:
+  # --- Registro 43110: Energy Storage Control (bits) ---
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Modo autoconsumo
+    entity_category: config
+    register_type: holding
+    address: 43110
+    bitmask: 0x0001
+    use_write_multiple: true
+    skip_updates: 5
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Modo tiempo de uso
+    entity_category: config
+    register_type: holding
+    address: 43110
+    bitmask: 0x0002
+    use_write_multiple: true
+    skip_updates: 5
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Modo sin conexion a red
+    entity_category: config
+    register_type: holding
+    address: 43110
+    bitmask: 0x0004
+    use_write_multiple: true
+    skip_updates: 5
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Despertar bateria
+    entity_category: config
+    register_type: holding
+    address: 43110
+    bitmask: 0x0008
+    use_write_multiple: true
+    skip_updates: 5
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Modo reserva bateria
+    entity_category: config
+    register_type: holding
+    address: 43110
+    bitmask: 0x0010
+    use_write_multiple: true
+    skip_updates: 5
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Permitir carga desde red
+    entity_category: config
+    register_type: holding
+    address: 43110
+    bitmask: 0x0020
+    use_write_multiple: true
+    skip_updates: 5
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Modo venta prioritaria
+    entity_category: config
+    register_type: holding
+    address: 43110
+    bitmask: 0x0040
+    use_write_multiple: true
+    skip_updates: 5
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Modo peak shaving
+    entity_category: config
+    register_type: holding
+    address: 43110
+    bitmask: 0x0800
+    use_write_multiple: true
+    skip_updates: 5
+
+number:
+  # --- SOC bateria ---
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: SOC carga maxima
+    entity_category: config
+    register_type: holding
+    address: 43010
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    min_value: 70
+    max_value: 100
+    step: 1
+    mode: box
+    use_write_multiple: true
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: SOC sobredescarga
+    entity_category: config
+    register_type: holding
+    address: 43011
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    min_value: 5
+    max_value: 40
+    step: 1
+    mode: box
+    use_write_multiple: true
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: SOC carga forzada
+    entity_category: config
+    register_type: holding
+    address: 43018
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    min_value: 0
+    max_value: 100
+    step: 1
+    mode: box
+    use_write_multiple: true
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: SOC reserva backup
+    entity_category: config
+    register_type: holding
+    address: 43024
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    min_value: 0
+    max_value: 100
+    step: 1
+    mode: box
+    use_write_multiple: true
+    skip_updates: 10
+  # --- Corrientes bateria ---
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Corriente maxima carga
+    entity_category: config
+    register_type: holding
+    address: 43012
+    value_type: U_WORD
+    unit_of_measurement: A
+    multiply: 0.1
+    min_value: 0
+    max_value: 200
+    step: 0.1
+    mode: box
+    use_write_multiple: true
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Corriente maxima descarga
+    entity_category: config
+    register_type: holding
+    address: 43013
+    value_type: U_WORD
+    unit_of_measurement: A
+    multiply: 0.1
+    min_value: 0
+    max_value: 200
+    step: 0.1
+    mode: box
+    use_write_multiple: true
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Corriente carga tiempo de uso
+    entity_category: config
+    register_type: holding
+    address: 43141
+    value_type: U_WORD
+    unit_of_measurement: A
+    multiply: 0.1
+    min_value: 0
+    max_value: 135
+    step: 0.1
+    mode: box
+    use_write_multiple: true
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Corriente descarga tiempo de uso
+    entity_category: config
+    register_type: holding
+    address: 43142
+    value_type: U_WORD
+    unit_of_measurement: A
+    multiply: 0.1
+    min_value: 0
+    max_value: 135
+    step: 0.1
+    mode: box
+    use_write_multiple: true
+    skip_updates: 10
+  # --- Limites de potencia ---
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Potencia maxima red carga forzada
+    entity_category: config
+    register_type: holding
+    address: 43027
+    value_type: U_WORD
+    unit_of_measurement: W
+    multiply: 10
+    min_value: 0
+    max_value: 6000
+    step: 10
+    mode: box
+    use_write_multiple: true
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Limite potencia carga bateria
+    entity_category: config
+    register_type: holding
+    address: 43130
+    value_type: U_WORD
+    unit_of_measurement: W
+    multiply: 10
+    min_value: 0
+    max_value: 6000
+    step: 10
+    mode: box
+    use_write_multiple: true
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Limite potencia descarga bateria
+    entity_category: config
+    register_type: holding
+    address: 43131
+    value_type: U_WORD
+    unit_of_measurement: W
+    multiply: 10
+    min_value: 0
+    max_value: 6000
+    step: 10
+    mode: box
+    use_write_multiple: true
+    skip_updates: 10
+  # --- Red / vertido (multiplicador PENDIENTE DE VERIFICAR, por eso desactivados) ---
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Limite potencia salida
+    entity_category: config
+    disabled_by_default: true # verificar multiplicador tras el swap antes de usar
+    register_type: holding
+    address: 43052
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    min_value: 0
+    max_value: 110
+    step: 1
+    mode: box
+    use_write_multiple: true
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Potencia vertido cero
+    entity_category: config
+    disabled_by_default: true # verificar multiplicador tras el swap antes de usar
+    register_type: holding
+    address: 43074
+    value_type: U_WORD
+    unit_of_measurement: W
+    multiply: 100
+    min_value: 0
+    max_value: 20000
+    step: 100
+    mode: box
+    use_write_multiple: true
+    skip_updates: 10
+  # --- Control remoto (RC): forzar carga/descarga desde HA ---
+  # ORDEN OBLIGATORIO (solis_modbus issue #352): el select 43135 hay que
+  # activarlo ANTES de escribir las potencias y el timeout; tras activarlo,
+  # reescribir 43136/43129/43282 para que el firmware los tome.
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Potencia carga forzada RC
+    entity_category: config
+    register_type: holding
+    address: 43136
+    value_type: U_WORD
+    unit_of_measurement: W
+    multiply: 10
+    min_value: 0
+    max_value: 10000
+    step: 10
+    mode: box
+    use_write_multiple: true
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Potencia descarga forzada RC
+    entity_category: config
+    register_type: holding
+    address: 43129
+    value_type: U_WORD
+    unit_of_measurement: W
+    multiply: 10
+    min_value: 0
+    max_value: 6000
+    step: 10
+    mode: box
+    use_write_multiple: true
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Timeout control remoto
+    entity_category: config
+    register_type: holding
+    address: 43282
+    value_type: U_WORD
+    unit_of_measurement: min
+    min_value: 1
+    max_value: 30
+    step: 1
+    mode: box
+    use_write_multiple: true
+    skip_updates: 10
+
+select:
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Forzar carga o descarga RC
+    entity_category: config
+    address: 43135
+    value_type: U_WORD
+    use_write_multiple: true
+    skip_updates: 10
+    optionsmap:
+      Ninguno: 0
+      Forzar carga bateria: 1
+      Forzar descarga bateria: 2
