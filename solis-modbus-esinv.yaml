@@ -368,9 +368,9 @@ sensor:
     id: inverter_clock
     name: "Reloj inversor (interno)"
     address: 33022
-    register_count: 6
     register_type: read
-    value_type: U_WORD
+    value_type: RAW
+    response_size: 12
     skip_updates: 10
     internal: true
     entity_category: diagnostic
@@ -394,7 +394,7 @@ sensor:
           std::vector<uint16_t> rtc_data =
             {(uint16_t) (s_espt.year % 100), s_espt.month, s_espt.day_of_month, s_espt.hour, s_espt.minute, s_espt.second};
           auto set_rtc_command =
-            modbus_controller::ModbusCommandItem::create_write_multiple_command(modbus_master, 43000, item->register_count, rtc_data);
+            modbus_controller::ModbusCommandItem::create_write_multiple_command(modbus_master, 43000, 6, rtc_data);
           modbus_master->queue_command(set_rtc_command);
           ESP_LOGI("SyncInverterRTC", "Inverter RTC deviation=%.fs, updated RTC", deviation);
         }
@@ -430,7 +430,7 @@ text_sensor:
     name: Numero de serie
     register_type: read
     address: 33004
-    register_count: 4
+    response_size: 8
     raw_encode: HEXBYTES
     entity_category: diagnostic
     icon: mdi:numeric

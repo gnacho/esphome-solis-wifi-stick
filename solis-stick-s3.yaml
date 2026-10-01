@@ -23,6 +23,7 @@ logger:
 packages:
   esinv: !include solis-modbus-esinv.yaml
   controls: !include solis-modbus-controls.yaml
+  tou: !include solis-modbus-tou.yaml
 
 time:
   - platform: homeassistant

@@ -1,0 +1,294 @@
+# solis-modbus-tou.yaml — Ventanas Tiempo de Uso (TOU) para cargar/descargar
+# la bateria desde/hacia red en horas programadas (tarifa Octopus, etc).
+# Incluir como package desde solis-stick-s3.yaml
+#
+# Mapa extraido de solis_modbus (Pho3niX90, master 2026):
+#   sensor_data/switch_sensors.py -> registro 43707 (switches de periodo)
+#   sensor_data/time_sensors.py   -> ventanas V1 (43143+) y V2 (43711+/43753+)
+#   time.py -> cada hora ocupa 2 registros: base=hora, base+1=minuto (FC16)
+#
+# CONTEXTO (1-Oct-2026): el firmware REVIERTE los bits de modo de 43110
+# (TOU/reserva rebotan a OFF) si no existe una ventana TOU valida: hay que
+# escribir PRIMERO la ventana, LUEGO activar el switch de periodo y el modo TOU.
+# Secuencia de carga desde red (solis_modbus issue #352):
+#   1. Escribir ventana carga slot 1 (inicio/fin) cubriendo la hora deseada.
+#   2. Switch "TOU carga periodo 1" ON (43707 bit 0).
+#   3. Switch "Modo tiempo de uso" ON (43110 bit 1) - ya se retiene con ventana.
+#   4. "Permitir carga desde red" (43110 bit 5) ON (ya lo esta).
+# Para dejar de cargar: switch "TOU carga periodo 1" OFF (o modo TOU OFF).
+#
+# DOS sistemas de ventanas: V1 "Time-Charging" (43143+, S5 antiguos) y
+# V2 "Grid TOU" (43707/43711+, firmwares nuevos). Se exponen los DOS slot 1;
+# el que lea valores coherentes es el que usa este firmware (verificar tras
+# el OTA y dejar solo el bueno en una iteracion posterior).
+
+switch:
+  # --- Registro 43707: habilitadores de periodos TOU (V2) ---
+  # bits 0-5 = periodos de CARGA 1-6, bits 6-11 = periodos de DESCARGA 1-6
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: TOU carga periodo 1
+    entity_category: config
+    register_type: holding
+    address: 43707
+    bitmask: 0x0001
+    use_write_multiple: true
+    skip_updates: 5
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: TOU carga periodo 2
+    entity_category: config
+    register_type: holding
+    address: 43707
+    bitmask: 0x0002
+    use_write_multiple: true
+    skip_updates: 5
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: TOU carga periodo 3
+    entity_category: config
+    register_type: holding
+    address: 43707
+    bitmask: 0x0004
+    use_write_multiple: true
+    skip_updates: 5
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: TOU descarga periodo 1
+    entity_category: config
+    register_type: holding
+    address: 43707
+    bitmask: 0x0040
+    use_write_multiple: true
+    skip_updates: 5
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: TOU descarga periodo 2
+    entity_category: config
+    register_type: holding
+    address: 43707
+    bitmask: 0x0080
+    use_write_multiple: true
+    skip_updates: 5
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: TOU descarga periodo 3
+    entity_category: config
+    register_type: holding
+    address: 43707
+    bitmask: 0x0100
+    use_write_multiple: true
+    skip_updates: 5
+
+number:
+  # --- Ventanas Grid TOU V2, slot 1 (43711+ carga, 43753+ descarga) ---
+  # Cada hora: 2 registros U_WORD (hora 0-23, minuto 0-59).
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: TOU V2 carga 1 inicio hora
+    entity_category: config
+    register_type: holding
+    address: 43711
+    value_type: U_WORD
+    min_value: 0
+    max_value: 23
+    step: 1
+    mode: box
+    use_write_multiple: true
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: TOU V2 carga 1 inicio minuto
+    entity_category: config
+    register_type: holding
+    address: 43712
+    value_type: U_WORD
+    min_value: 0
+    max_value: 59
+    step: 1
+    mode: box
+    use_write_multiple: true
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: TOU V2 carga 1 fin hora
+    entity_category: config
+    register_type: holding
+    address: 43713
+    value_type: U_WORD
+    min_value: 0
+    max_value: 23
+    step: 1
+    mode: box
+    use_write_multiple: true
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: TOU V2 carga 1 fin minuto
+    entity_category: config
+    register_type: holding
+    address: 43714
+    value_type: U_WORD
+    min_value: 0
+    max_value: 59
+    step: 1
+    mode: box
+    use_write_multiple: true
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: TOU V2 descarga 1 inicio hora
+    entity_category: config
+    register_type: holding
+    address: 43753
+    value_type: U_WORD
+    min_value: 0
+    max_value: 23
+    step: 1
+    mode: box
+    use_write_multiple: true
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: TOU V2 descarga 1 inicio minuto
+    entity_category: config
+    register_type: holding
+    address: 43754
+    value_type: U_WORD
+    min_value: 0
+    max_value: 59
+    step: 1
+    mode: box
+    use_write_multiple: true
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: TOU V2 descarga 1 fin hora
+    entity_category: config
+    register_type: holding
+    address: 43755
+    value_type: U_WORD
+    min_value: 0
+    max_value: 23
+    step: 1
+    mode: box
+    use_write_multiple: true
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: TOU V2 descarga 1 fin minuto
+    entity_category: config
+    register_type: holding
+    address: 43756
+    value_type: U_WORD
+    min_value: 0
+    max_value: 59
+    step: 1
+    mode: box
+    use_write_multiple: true
+    skip_updates: 10
+  # --- Ventanas Time-Charging V1, slot 1 (43143+ carga, 43147+ descarga) ---
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: TOU V1 carga 1 inicio hora
+    entity_category: config
+    register_type: holding
+    address: 43143
+    value_type: U_WORD
+    min_value: 0
+    max_value: 23
+    step: 1
+    mode: box
+    use_write_multiple: true
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: TOU V1 carga 1 inicio minuto
+    entity_category: config
+    register_type: holding
+    address: 43144
+    value_type: U_WORD
+    min_value: 0
+    max_value: 59
+    step: 1
+    mode: box
+    use_write_multiple: true
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: TOU V1 carga 1 fin hora
+    entity_category: config
+    register_type: holding
+    address: 43145
+    value_type: U_WORD
+    min_value: 0
+    max_value: 23
+    step: 1
+    mode: box
+    use_write_multiple: true
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: TOU V1 carga 1 fin minuto
+    entity_category: config
+    register_type: holding
+    address: 43146
+    value_type: U_WORD
+    min_value: 0
+    max_value: 59
+    step: 1
+    mode: box
+    use_write_multiple: true
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: TOU V1 descarga 1 inicio hora
+    entity_category: config
+    register_type: holding
+    address: 43147
+    value_type: U_WORD
+    min_value: 0
+    max_value: 23
+    step: 1
+    mode: box
+    use_write_multiple: true
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: TOU V1 descarga 1 inicio minuto
+    entity_category: config
+    register_type: holding
+    address: 43148
+    value_type: U_WORD
+    min_value: 0
+    max_value: 59
+    step: 1
+    mode: box
+    use_write_multiple: true
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: TOU V1 descarga 1 fin hora
+    entity_category: config
+    register_type: holding
+    address: 43149
+    value_type: U_WORD
+    min_value: 0
+    max_value: 23
+    step: 1
+    mode: box
+    use_write_multiple: true
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: TOU V1 descarga 1 fin minuto
+    entity_category: config
+    register_type: holding
+    address: 43150
+    value_type: U_WORD
+    min_value: 0
+    max_value: 59
+    step: 1
+    mode: box
+    use_write_multiple: true
+    skip_updates: 10
