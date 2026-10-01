@@ -32,7 +32,7 @@ switch:
     register_type: holding
     address: 43707
     bitmask: 0x0001
-    use_write_multiple: true
+    use_write_multiple: false
     skip_updates: 5
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -41,7 +41,7 @@ switch:
     register_type: holding
     address: 43707
     bitmask: 0x0002
-    use_write_multiple: true
+    use_write_multiple: false
     skip_updates: 5
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -50,7 +50,7 @@ switch:
     register_type: holding
     address: 43707
     bitmask: 0x0004
-    use_write_multiple: true
+    use_write_multiple: false
     skip_updates: 5
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -59,7 +59,7 @@ switch:
     register_type: holding
     address: 43707
     bitmask: 0x0040
-    use_write_multiple: true
+    use_write_multiple: false
     skip_updates: 5
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -68,7 +68,7 @@ switch:
     register_type: holding
     address: 43707
     bitmask: 0x0080
-    use_write_multiple: true
+    use_write_multiple: false
     skip_updates: 5
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -77,7 +77,7 @@ switch:
     register_type: holding
     address: 43707
     bitmask: 0x0100
-    use_write_multiple: true
+    use_write_multiple: false
     skip_updates: 5
 
 number:
@@ -96,7 +96,7 @@ number:
     max_value: 23
     step: 1
     mode: box
-    use_write_multiple: true
+    use_write_multiple: false
     skip_updates: 10
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -109,7 +109,7 @@ number:
     max_value: 59
     step: 1
     mode: box
-    use_write_multiple: true
+    use_write_multiple: false
     skip_updates: 10
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -122,7 +122,7 @@ number:
     max_value: 23
     step: 1
     mode: box
-    use_write_multiple: true
+    use_write_multiple: false
     skip_updates: 10
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -135,7 +135,7 @@ number:
     max_value: 59
     step: 1
     mode: box
-    use_write_multiple: true
+    use_write_multiple: false
     skip_updates: 10
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -148,7 +148,7 @@ number:
     max_value: 23
     step: 1
     mode: box
-    use_write_multiple: true
+    use_write_multiple: false
     skip_updates: 10
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -161,7 +161,7 @@ number:
     max_value: 59
     step: 1
     mode: box
-    use_write_multiple: true
+    use_write_multiple: false
     skip_updates: 10
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -174,7 +174,7 @@ number:
     max_value: 23
     step: 1
     mode: box
-    use_write_multiple: true
+    use_write_multiple: false
     skip_updates: 10
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -187,5 +187,5 @@ number:
     max_value: 59
     step: 1
     mode: box
-    use_write_multiple: true
+    use_write_multiple: false
     skip_updates: 10

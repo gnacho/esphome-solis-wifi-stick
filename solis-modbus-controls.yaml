@@ -106,7 +106,7 @@ number:
     max_value: 100
     step: 1
     mode: box
-    use_write_multiple: true
+    use_write_multiple: false
     skip_updates: 10
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -120,7 +120,7 @@ number:
     max_value: 40
     step: 1
     mode: box
-    use_write_multiple: true
+    use_write_multiple: false
     skip_updates: 10
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -134,7 +134,7 @@ number:
     max_value: 100
     step: 1
     mode: box
-    use_write_multiple: true
+    use_write_multiple: false
     skip_updates: 10
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -148,7 +148,7 @@ number:
     max_value: 100
     step: 1
     mode: box
-    use_write_multiple: true
+    use_write_multiple: false
     skip_updates: 10
   # --- Corrientes bateria ---
   - platform: modbus_controller
@@ -164,7 +164,7 @@ number:
     max_value: 200
     step: 0.1
     mode: box
-    use_write_multiple: true
+    use_write_multiple: false
     skip_updates: 10
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -179,7 +179,7 @@ number:
     max_value: 200
     step: 0.1
     mode: box
-    use_write_multiple: true
+    use_write_multiple: false
     skip_updates: 10
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -189,12 +189,12 @@ number:
     address: 43141
     value_type: U_WORD
     unit_of_measurement: A
-    multiply: 0.1
+    multiply: 10
     min_value: 0
-    max_value: 135
+    max_value: 100
     step: 0.1
     mode: box
-    use_write_multiple: true
+    use_write_multiple: false
     skip_updates: 10
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -204,12 +204,12 @@ number:
     address: 43142
     value_type: U_WORD
     unit_of_measurement: A
-    multiply: 0.1
+    multiply: 10
     min_value: 0
-    max_value: 135
+    max_value: 100
     step: 0.1
     mode: box
-    use_write_multiple: true
+    use_write_multiple: false
     skip_updates: 10
   # --- Limites de potencia ---
   - platform: modbus_controller
@@ -225,7 +225,7 @@ number:
     max_value: 6000
     step: 10
     mode: box
-    use_write_multiple: true
+    use_write_multiple: false
     skip_updates: 10
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -240,7 +240,7 @@ number:
     max_value: 6000
     step: 10
     mode: box
-    use_write_multiple: true
+    use_write_multiple: false
     skip_updates: 10
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -255,7 +255,7 @@ number:
     max_value: 6000
     step: 10
     mode: box
-    use_write_multiple: true
+    use_write_multiple: false
     skip_updates: 10
   # --- Red / vertido (multiplicador PENDIENTE DE VERIFICAR, por eso desactivados) ---
   - platform: modbus_controller
@@ -271,7 +271,7 @@ number:
     max_value: 110
     step: 1
     mode: box
-    use_write_multiple: true
+    use_write_multiple: false
     skip_updates: 10
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -287,7 +287,7 @@ number:
     max_value: 20000
     step: 100
     mode: box
-    use_write_multiple: true
+    use_write_multiple: false
     skip_updates: 10
   # --- Control remoto (RC): forzar carga/descarga desde HA ---
   # ORDEN OBLIGATORIO (solis_modbus issue #352): el select 43135 hay que
