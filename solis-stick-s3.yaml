@@ -97,7 +97,7 @@ modbus_controller:
     address: 0x1
     modbus_id: modbus_hw
     setup_priority: -10
-    update_interval: 5s
+    update_interval: 10s
 
 button:
   - platform: factory_reset
