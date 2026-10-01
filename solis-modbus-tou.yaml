@@ -81,6 +81,98 @@ switch:
     skip_updates: 5
 
 number:
+  # --- Parametros por slot V2 (cut-off SOC / corriente / voltaje) ---
+  # El firmware entra en modo carga en el flanco de la ventana pero con
+  # corriente 0 si el cut-off SOC ya esta cumplido (probado 1-Oct-2026):
+  # hay que poner el SOC objetivo del slot (43708) por encima del SoC actual.
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: TOU V2 carga 1 SOC objetivo
+    entity_category: config
+    register_type: holding
+    address: 43708
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    min_value: 0
+    max_value: 100
+    step: 1
+    mode: box
+    use_write_multiple: false # FC6: consistencia con el resto de controles (1-Oct-2026)
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: TOU V2 carga 1 corriente
+    entity_category: config
+    register_type: holding
+    address: 43709
+    value_type: U_WORD
+    unit_of_measurement: A
+    multiply: 0.1
+    min_value: 0
+    max_value: 135
+    step: 0.1
+    mode: box
+    use_write_multiple: false
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: TOU V2 carga 1 voltaje corte
+    entity_category: config
+    register_type: holding
+    address: 43710
+    value_type: U_WORD
+    unit_of_measurement: V
+    multiply: 0.1
+    min_value: 0
+    max_value: 300
+    step: 0.1
+    mode: box
+    use_write_multiple: false
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: TOU V2 descarga 1 SOC objetivo
+    entity_category: config
+    register_type: holding
+    address: 43750
+    value_type: U_WORD
+    unit_of_measurement: '%'
+    min_value: 0
+    max_value: 100
+    step: 1
+    mode: box
+    use_write_multiple: false
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: TOU V2 descarga 1 corriente
+    entity_category: config
+    register_type: holding
+    address: 43751
+    value_type: U_WORD
+    unit_of_measurement: A
+    multiply: 0.1
+    min_value: 0
+    max_value: 135
+    step: 0.1
+    mode: box
+    use_write_multiple: false
+    skip_updates: 10
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: TOU V2 descarga 1 voltaje corte
+    entity_category: config
+    register_type: holding
+    address: 43752
+    value_type: U_WORD
+    unit_of_measurement: V
+    multiply: 0.1
+    min_value: 0
+    max_value: 300
+    step: 0.1
+    mode: box
+    use_write_multiple: false
+    skip_updates: 10
   # --- Ventanas Grid TOU V2, slot 1 (43711+ carga, 43753+ descarga) ---
   # Cada hora: 2 registros U_WORD (hora 0-23, minuto 0-59).
   - platform: modbus_controller

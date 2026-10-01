@@ -26,7 +26,7 @@ switch:
     register_type: holding
     address: 43110
     bitmask: 0x0001
-    use_write_multiple: true
+    use_write_multiple: false # FC6: el firmware lo revierte con FC16 (1-Oct-2026)
     skip_updates: 5
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -35,7 +35,7 @@ switch:
     register_type: holding
     address: 43110
     bitmask: 0x0002
-    use_write_multiple: true
+    use_write_multiple: false # FC6: el firmware revierte el bit 1 con FC16 (probado 1-Oct-2026)
     skip_updates: 5
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -44,7 +44,7 @@ switch:
     register_type: holding
     address: 43110
     bitmask: 0x0004
-    use_write_multiple: true
+    use_write_multiple: false # FC6: el firmware lo revierte con FC16 (1-Oct-2026)
     skip_updates: 5
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -53,7 +53,7 @@ switch:
     register_type: holding
     address: 43110
     bitmask: 0x0008
-    use_write_multiple: true
+    use_write_multiple: false # FC6: el firmware lo revierte con FC16 (1-Oct-2026)
     skip_updates: 5
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -62,7 +62,7 @@ switch:
     register_type: holding
     address: 43110
     bitmask: 0x0010
-    use_write_multiple: true
+    use_write_multiple: false # FC6: el firmware lo revierte con FC16 (1-Oct-2026)
     skip_updates: 5
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -71,7 +71,7 @@ switch:
     register_type: holding
     address: 43110
     bitmask: 0x0020
-    use_write_multiple: true
+    use_write_multiple: false # FC6: el firmware lo revierte con FC16 (1-Oct-2026)
     skip_updates: 5
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -80,7 +80,7 @@ switch:
     register_type: holding
     address: 43110
     bitmask: 0x0040
-    use_write_multiple: true
+    use_write_multiple: false # FC6: el firmware lo revierte con FC16 (1-Oct-2026)
     skip_updates: 5
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -89,7 +89,7 @@ switch:
     register_type: holding
     address: 43110
     bitmask: 0x0800
-    use_write_multiple: true
+    use_write_multiple: false # FC6: el firmware lo revierte con FC16 (1-Oct-2026)
     skip_updates: 5
 
 number:
@@ -134,7 +134,7 @@ number:
     max_value: 100
     step: 1
     mode: box
-    use_write_multiple: true
+    use_write_multiple: false # FC6: el firmware lo revierte con FC16 (1-Oct-2026)
     skip_updates: 10
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -148,7 +148,7 @@ number:
     max_value: 100
     step: 1
     mode: box
-    use_write_multiple: true
+    use_write_multiple: false # FC6: el firmware lo revierte con FC16 (1-Oct-2026)
     skip_updates: 10
   # --- Corrientes bateria ---
   - platform: modbus_controller
@@ -225,7 +225,7 @@ number:
     max_value: 6000
     step: 10
     mode: box
-    use_write_multiple: true
+    use_write_multiple: false # FC6 (1-Oct-2026)
     skip_updates: 10
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -306,7 +306,7 @@ number:
     max_value: 10000
     step: 10
     mode: box
-    use_write_multiple: true
+    use_write_multiple: false # FC6: el firmware lo revierte con FC16 (1-Oct-2026)
     skip_updates: 10
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -321,7 +321,7 @@ number:
     max_value: 6000
     step: 10
     mode: box
-    use_write_multiple: true
+    use_write_multiple: false # FC6: el firmware lo revierte con FC16 (1-Oct-2026)
     skip_updates: 10
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -335,7 +335,7 @@ number:
     max_value: 30
     step: 1
     mode: box
-    use_write_multiple: true
+    use_write_multiple: false # FC6: el firmware lo revierte con FC16 (1-Oct-2026)
     skip_updates: 10
 
 select:
@@ -345,7 +345,7 @@ select:
     entity_category: config
     address: 43135
     value_type: U_WORD
-    use_write_multiple: true
+    use_write_multiple: false # FC6: el firmware lo revierte con FC16 (1-Oct-2026)
     skip_updates: 10
     optionsmap:
       Ninguno: 0
