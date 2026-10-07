@@ -362,6 +362,20 @@ sensor:
       - multiply: 0.1
     skip_updates: 10
 
+  # --- Version de funcion TOU (33289; 0xAA55 = firmware TOU V2, ver solis_modbus #475) ---
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Version funcion TOU
+    id: tou_function_version
+    register_type: read
+    address: 33289
+    value_type: U_WORD
+    accuracy_decimals: 0
+    force_new_range: true
+    entity_category: diagnostic
+    icon: mdi:chip
+    skip_updates: 10
+
   # --- Reloj del inversor (sincroniza por NTP si deriva >42s) ---
   - platform: modbus_controller
     modbus_controller_id: modbus_master
