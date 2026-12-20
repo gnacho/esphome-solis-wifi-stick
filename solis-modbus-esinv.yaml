@@ -238,10 +238,13 @@ sensor:
     value_type: S_DWORD
     accuracy_decimals: 0
     lambda: |-
+      // Magnitud + signo de 33135 (como solis_modbus #578/#579): hay firmwares que
+      // devuelven 33149/33150 YA CON SIGNO y aplicar la direccion encima lo invierte.
+      // Con fabs() el resultado es correcto mande magnitud o mande valor con signo.
       if (id(battery_current_direction).state) {
-        return x;   // cargando -> positivo
+        return fabs(x);   // cargando -> positivo
       } else {
-        return -x;  // descargando -> negativo
+        return -fabs(x);  // descargando -> negativo
       }
   - platform: modbus_controller
     modbus_controller_id: modbus_master
@@ -416,6 +419,45 @@ sensor:
         ESP_LOGI("SyncInverterRTC", "Inverter RTC not checked because NTP is not yet synchronised");
       }
       return {};
+
+  # --- Remote Dispatch: SOLO DIAGNOSTICO (lectura), sin escrituras ---
+  # Fuente: RS485_MODBUS (ESINV-33000ID) Hybrid Inverter + solis_modbus #440.
+  # 34502 = 0xAA55 (43605 dec) -> el bloque 44100-44199 esta soportado por el firmware.
+  # Si 34502 no vale 43605, este inversor NO admite Remote Dispatch y no hay nada que hacer.
+  # skip_updates alto a proposito: son registros estaticos y el bus va justo (update_interval 10s).
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Remote dispatch soportado
+    id: remote_dispatch_capability
+    register_type: read
+    address: 34502
+    value_type: U_WORD
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    icon: mdi:remote
+    skip_updates: 60
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Remote dispatch version funcion
+    register_type: read
+    address: 34503
+    value_type: U_WORD
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    icon: mdi:numeric
+    skip_updates: 60
+  # 34504: byte bajo = 0 parado / 1 reposo bateria / 2 control tiempo real / 3 control horario;
+  # byte alto = modo de dispatch 1-6. Dice si alguien externo esta pilotando el inversor.
+  - platform: modbus_controller
+    modbus_controller_id: modbus_master
+    name: Remote dispatch estado
+    register_type: read
+    address: 34504
+    value_type: U_WORD
+    accuracy_decimals: 0
+    entity_category: diagnostic
+    icon: mdi:remote-tv
+    skip_updates: 6
 
 text_sensor:
   - platform: modbus_controller
