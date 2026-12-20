@@ -1,0 +1,47 @@
+# What has to hold before anything is merged.
+#
+# This firmware replaces the stock one on a stick plugged into a live
+# inverter, and recovering a bad flash means getting physical access to it
+# again. The point of this check is to find a broken configuration here.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  config:
+    name: Validate configuration
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      # Unpinned on purpose: the failure worth catching is an upstream release
+      # changing a key this config still uses, and a pin would hide exactly
+      # that until the day of a flash.
+      - run: pip install esphome
+
+      - run: esphome version
+
+      # secrets.yaml is gitignored, and validation only needs the keys to
+      # resolve, not to be true. The committed example is the source, so a new
+      # secret cannot be used without being documented there first.
+      - run: cp secrets.yaml.example secrets.yaml
+
+      # Only the top-level configuration. solis-modbus-*.yaml are packages it
+      # pulls in, and validating one on its own would fail for having no
+      # esphome: block rather than for anything being wrong with it.
+      - run: esphome config solis-stick-s3.yaml
