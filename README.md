@@ -21,6 +21,26 @@ Based on [hn/ginlong-solis](https://github.com/hn/ginlong-solis) (GPL-3.0).
 - UART: 9600 8N1, TX PA23 / RX PA18, flow control PA19.
 - The inverter only answers with the stick plugged into its RJ45/COM port. At night the inverter powers down and every entity goes unavailable.
 
+## First flash (UART)
+
+The stock firmware cannot be replaced over the air, so the first flash is done with the
+stick open and powered from an external 3.3 V supply, using
+[ltchiptool](https://github.com/libretiny-eu/ltchiptool). Hold TX to GND while powering up
+to enter boot mode.
+
+```sh
+# 1. Back up the stock firmware first: exactly 8 MiB, and your only way back.
+ltchiptool flash read RTL8710B backup.bin -d /dev/ttyUSB0
+
+# 2. Write this firmware.
+ltchiptool flash write solis-stick-s3.uf2 -d /dev/ttyUSB0
+```
+
+Keep `backup.bin` somewhere safe. After this, updates go over the air with
+`esphome upload solis-stick-s3.yaml --device <ip>`. Note that `safe_mode` is deliberately
+disabled in `solis-stick-s3.yaml` (see Gotchas), so a bad OTA means opening the stick
+again: UART is the only recovery path.
+
 ## Read registers (33xxx)
 
 Standard ESINV hybrid map: PV voltage/current/power, battery voltage/current/SoC/SoH/power, house consumption (33147), grid power (33263, signed: positive = import), daily and lifetime energy counters (33161-33175).
