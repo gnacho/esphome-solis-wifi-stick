@@ -151,6 +151,12 @@ number:
     use_write_multiple: false
     skip_updates: 10
   # --- Corrientes bateria ---
+  # ESCALA (verificado 20-Dic-2026 escribiendo 43141 y leyendo de vuelta): estos
+  # registros van en DECIMAS DE AMPERIO (raw 1000 = 100,0 A), igual que el
+  # multiplier 0.1 de la integracion solis_modbus. En ESPHome el number muestra
+  # raw/multiply y escribe valor*multiply, asi que el multiply correcto es 10.
+  # Estaba puesto 0.1, que es el inverso: mostraba 10000 en vez de 100 A y al
+  # escribir 50 A habria mandado raw 5 = 0,5 A.
   - platform: modbus_controller
     modbus_controller_id: modbus_master
     name: Corriente maxima carga
@@ -159,7 +165,7 @@ number:
     address: 43012
     value_type: U_WORD
     unit_of_measurement: A
-    multiply: 0.1
+    multiply: 10
     min_value: 0
     max_value: 200
     step: 0.1
@@ -174,7 +180,7 @@ number:
     address: 43013
     value_type: U_WORD
     unit_of_measurement: A
-    multiply: 0.1
+    multiply: 10
     min_value: 0
     max_value: 200
     step: 0.1
