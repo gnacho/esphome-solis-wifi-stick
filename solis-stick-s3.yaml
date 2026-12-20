@@ -43,7 +43,13 @@ wifi:
 
 captive_portal:
 
+# Con auth el web_server deja de ser anonimo en la LAN (GHSA-9jq7-xf6h-m8ch:
+# hasta 2026.11.0b2 cualquier web abierta en la red podia pulsar entidades y
+# subir firmware). HA no se entera: habla con el stick por la API nativa.
 web_server:
+  auth:
+    username: !secret web_server_user
+    password: !secret web_server_password
 
 # Al amanecer el inversor puede reiniciar el stick varias veces por minuto;
 # evitamos que entre en safe mode y retrase las lecturas
